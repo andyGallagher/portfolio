@@ -137,30 +137,29 @@ export class LoopEngine {
      * - Nothing playing: start it.
      * - Another track: queue it for the end of the playing loop (replacing
      *   anything already queued).
-     * - The queued track: take it back out of the queue.
-     * - The playing track: drop the queue if there is one, otherwise stop.
+     * - The queued track: nothing — it stays queued, so a double click on
+     *   it doesn't undo itself.
+     * - The playing track: drop the queue, so it keeps playing.
      *
+     * Pressing a cover never stops playback; only the pause button does.
      * Rejects if the loop can't be loaded.
      */
     async press(track: Track) {
         const wasRandom = this.random;
         this.random = false;
         this.cycle = [];
-        // The track random had lined up is now simply the one chosen: it
-        // comes in at the next loop end like any other.
-        if (wasRandom && track.slug === this.queued?.slug) {
-            return this.setQueued(track);
+        if (track.slug === this.queued?.slug) {
+            // If random had lined it up, it is now simply the one chosen:
+            // it comes in at the next loop end like any other.
+            if (wasRandom) this.setQueued(track);
+            return;
         }
         if (!this.voice) {
-            // Pressing the one that's still loading calls it off.
-            if (track.slug === this.starting?.slug) return this.stop();
+            // Already on its way; a second press changes nothing.
+            if (track.slug === this.starting?.slug) return this.publish();
             return this.start(track);
         }
-        if (track.slug === this.voice.track.slug) {
-            if (this.queued) return this.setQueued(null);
-            return this.stop();
-        }
-        if (track.slug === this.queued?.slug) return this.setQueued(null);
+        if (track.slug === this.voice.track.slug) return this.setQueued(null);
         this.setQueued(track);
         try {
             await this.load(track);
