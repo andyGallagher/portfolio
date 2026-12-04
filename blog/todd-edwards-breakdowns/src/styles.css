@@ -1,0 +1,206 @@
+/* Page styles (type, colours, the main column) come from the portfolio's
+ * index.css. This is only the player. */
+/* The one page-level rule: index.css gives the main column a 3rem left
+ * margin above phone width but leaves the right at 1rem. Match them here
+ * until the fix lands site-wide. */
+@media (min-width: 481px) {
+    body main {
+        margin-right: 3rem;
+    }
+}
+
+.tracks {
+    --playing: #00f;
+    --cued: #00f;
+
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 2px solid lightgray;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.controls .play {
+    min-width: 4.5rem;
+}
+
+/* Pushed to the right-hand end of the controls row. */
+.random {
+    margin-left: auto;
+    /* Quick repeated clicks toggle it; they shouldn't select the word. */
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.bpm {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.bpm label {
+    margin-right: 0.25rem;
+}
+
+.bpm input {
+    width: 3.5rem;
+    text-align: center;
+    cursor: default;
+}
+
+.bpm button {
+    min-width: 1.75rem;
+}
+
+/* Nothing to show until the track data has loaded. */
+.tracks:empty {
+    display: none;
+}
+
+.tracks .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (min-width: 700px) {
+    .tracks .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 900px) {
+    .tracks .grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.grid li {
+    position: relative;
+}
+
+.cover {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+}
+
+.cover:focus-visible {
+    outline: none;
+}
+
+.cover:focus-visible img {
+    outline-color: #000;
+}
+
+/* After the focus rule: a playing or cued cover keeps its border. */
+.cover[data-status="playing"] img {
+    outline: 2px solid var(--playing);
+}
+
+/* Cued blinks every two beats (--beat is set from the target bpm) until the
+ * playing loop ends and it takes over. */
+.cover[data-status="cued"] img {
+    outline: 2px dashed var(--cued);
+    animation: blink calc(var(--beat, 0.5s) * 2) steps(1, end) infinite;
+}
+
+@keyframes blink {
+    50% {
+        outline-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cover[data-status="cued"] img {
+        animation: none;
+    }
+}
+
+.cover[data-status]:focus-visible img {
+    outline-width: 4px;
+}
+
+/* The track's details, on a card hanging off the top right corner of its
+ * artwork while it is hovered or focused. It never takes the pointer, so
+ * the covers it lies over stay clickable. */
+.card {
+    position: absolute;
+    z-index: 1;
+    left: calc(100% - 0.75rem);
+    bottom: calc(100% - 0.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    width: max-content;
+    /* Narrow enough that, three across on a phone, the middle column's
+     * card still ends inside the screen. */
+    max-width: min(13rem, 33vw);
+    padding: 0.5rem;
+    background: #fff;
+    border: 2px solid lightgray;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.grid li:hover .card,
+.grid li:has(:focus-visible) .card {
+    opacity: 1;
+}
+
+/* In the last column there is no room to the right, so the card hangs off
+ * the top left corner instead. One rule per column count. */
+@media (max-width: 699px) {
+    .grid li:nth-child(3n) .card {
+        left: auto;
+        right: calc(100% - 0.75rem);
+    }
+}
+
+@media (min-width: 700px) and (max-width: 899px) {
+    .grid li:nth-child(4n) .card {
+        left: auto;
+        right: calc(100% - 0.75rem);
+    }
+}
+
+@media (min-width: 900px) {
+    .grid li:nth-child(5n) .card {
+        left: auto;
+        right: calc(100% - 0.75rem);
+    }
+}
+
+.title {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.tracks .error {
+    margin: 1rem 0 0;
+}
