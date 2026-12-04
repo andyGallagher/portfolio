@@ -30,7 +30,15 @@
     min-width: 4.5rem;
 }
 
-/* Pushed to the right-hand end of the controls row. */
+/* Pushed to the right-hand end of the controls row; on a phone it takes a
+ * line of its own under the other controls. */
+@media (max-width: 480px) {
+    .controls .random {
+        flex-basis: 100%;
+        margin-left: 0;
+    }
+}
+
 .random {
     margin-left: auto;
     /* Quick repeated clicks toggle it; they shouldn't select the word. */
